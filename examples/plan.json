@@ -1,0 +1,11 @@
+{
+  "primary_metric": "conversions",
+  "alpha": 0.05,
+  "planned_treat_share": 0.5,
+  "min_effect_rel": 0.05,
+  "planned_days": 14,
+  "looks": [3, 7, 13],
+  "metrics_examined": ["conversions", "revenue", "metric_01", "metric_02"],
+  "reported_metric": "conversions",
+  "analysis_unit": "unit"
+}
