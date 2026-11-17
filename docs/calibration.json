@@ -1,0 +1,211 @@
+{
+  "experiments": 100,
+  "units_per_experiment": 20000,
+  "seconds": 8.2,
+  "null_runs": [
+    {
+      "flaw": "clean",
+      "what_goes_wrong": "nothing: a healthy experiment, analysed per user at the planned end",
+      "runs": 10,
+      "naive_false_ship": 0.0,
+      "naive_ci": [
+        0.0,
+        0.2775401687666166
+      ],
+      "audit_false_ship": 0.0,
+      "audit_ci": [
+        0.0,
+        0.2775401687666166
+      ],
+      "verdicts": {
+        "INCONCLUSIVE": 10
+      },
+      "checks_fired": {}
+    },
+    {
+      "flaw": "srm",
+      "what_goes_wrong": "a bug drops a quarter of the low-activity users from treatment only",
+      "runs": 10,
+      "naive_false_ship": 0.4,
+      "naive_ci": [
+        0.16817758120350967,
+        0.6873304525498135
+      ],
+      "audit_false_ship": 0.0,
+      "audit_ci": [
+        0.0,
+        0.2775401687666166
+      ],
+      "verdicts": {
+        "INVALID": 10
+      },
+      "checks_fired": {
+        "sample ratio": 10,
+        "groups were alike before the test": 10
+      }
+    },
+    {
+      "flaw": "peeking",
+      "what_goes_wrong": "the analyst checks every day and stops at the first significant win",
+      "runs": 10,
+      "naive_false_ship": 0.2,
+      "naive_ci": [
+        0.056680947980693314,
+        0.5098431532792765
+      ],
+      "audit_false_ship": 0.1,
+      "audit_ci": [
+        0.01787574951572113,
+        0.4041563854975721
+      ],
+      "verdicts": {
+        "INCONCLUSIVE": 9,
+        "SHIP": 1
+      },
+      "checks_fired": {
+        "looked at results repeatedly": 9
+      }
+    },
+    {
+      "flaw": "many_metrics",
+      "what_goes_wrong": "20 metrics are examined and whichever looks best is reported",
+      "runs": 10,
+      "naive_false_ship": 0.1,
+      "naive_ci": [
+        0.01787574951572113,
+        0.4041563854975721
+      ],
+      "audit_false_ship": 0.0,
+      "audit_ci": [
+        0.0,
+        0.2775401687666166
+      ],
+      "verdicts": {
+        "INCONCLUSIVE": 10
+      },
+      "checks_fired": {
+        "many metrics examined": 1
+      }
+    },
+    {
+      "flaw": "row_analysis",
+      "what_goes_wrong": "users are randomised but the test is run per session",
+      "runs": 10,
+      "naive_false_ship": 0.0,
+      "naive_ci": [
+        0.0,
+        0.2775401687666166
+      ],
+      "audit_false_ship": 0.0,
+      "audit_ci": [
+        0.0,
+        0.2775401687666166
+      ],
+      "verdicts": {
+        "INCONCLUSIVE": 10
+      },
+      "checks_fired": {
+        "analysed at the level it was randomised": 10
+      }
+    },
+    {
+      "flaw": "whales",
+      "what_goes_wrong": "6 test accounts with huge purchases land in treatment",
+      "runs": 10,
+      "naive_false_ship": 1.0,
+      "naive_ci": [
+        0.7224598312333834,
+        1.0
+      ],
+      "audit_false_ship": 0.0,
+      "audit_ci": [
+        0.0,
+        0.2775401687666166
+      ],
+      "verdicts": {
+        "DO_NOT_SHIP": 10
+      },
+      "checks_fired": {
+        "result not driven by a few extreme units": 10
+      }
+    },
+    {
+      "flaw": "pre_imbalance",
+      "what_goes_wrong": "assignment leans heavy users towards treatment (split still looks 50/50)",
+      "runs": 10,
+      "naive_false_ship": 0.6,
+      "naive_ci": [
+        0.3126695474501864,
+        0.8318224187964902
+      ],
+      "audit_false_ship": 0.0,
+      "audit_ci": [
+        0.0,
+        0.2775401687666166
+      ],
+      "verdicts": {
+        "INVALID": 10
+      },
+      "checks_fired": {
+        "groups were alike before the test": 10
+      }
+    },
+    {
+      "flaw": "ramp",
+      "what_goes_wrong": "treatment gets 10% of traffic for 3 quiet launch days, then 50%",
+      "runs": 10,
+      "naive_false_ship": 0.9,
+      "naive_ci": [
+        0.5958436145024278,
+        0.9821242504842788
+      ],
+      "audit_false_ship": 0.0,
+      "audit_ci": [
+        0.0,
+        0.2775401687666166
+      ],
+      "verdicts": {
+        "INCONCLUSIVE": 10
+      },
+      "checks_fired": {
+        "split stayed the same over time": 10
+      }
+    },
+    {
+      "flaw": "crossover",
+      "what_goes_wrong": "8% of users clear cookies and are logged in both groups",
+      "runs": 10,
+      "naive_false_ship": 0.1,
+      "naive_ci": [
+        0.01787574951572113,
+        0.4041563854975721
+      ],
+      "audit_false_ship": 0.0,
+      "audit_ci": [
+        0.0,
+        0.2775401687666166
+      ],
+      "verdicts": {
+        "INVALID": 10
+      },
+      "checks_fired": {
+        "units in both groups": 10
+      }
+    }
+  ],
+  "real_improvement": {
+    "true_lift": 0.06,
+    "runs": 10,
+    "naive_ship": 0.6,
+    "audit_ship": 0.7,
+    "naive_ci": [
+      0.3126695474501864,
+      0.8318224187964902
+    ],
+    "audit_ci": [
+      0.39677321997956516,
+      0.892210712513788
+    ]
+  },
+  "false_alarms_on_healthy_tests": {}
+}
