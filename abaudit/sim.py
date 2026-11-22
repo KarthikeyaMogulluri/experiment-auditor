@@ -16,7 +16,7 @@ import numpy as np
 from . import stats as st
 from .data import Experiment, Plan
 
-FLAWS = ["clean", "srm", "peeking", "many_metrics", "row_analysis", "whales", "pre_imbalance",
+FLAWS = ["clean", "srm", "peeking", "many_metrics", "row_analysis", "row_analysis_heavy", "whales", "pre_imbalance",
          "ramp", "crossover"]
 
 WHAT_GOES_WRONG = {
@@ -25,6 +25,7 @@ WHAT_GOES_WRONG = {
     "peeking": "the analyst checks every day and stops at the first significant win",
     "many_metrics": "20 metrics are examined and whichever looks best is reported",
     "row_analysis": "users are randomised but the test is run per session",
+    "row_analysis_heavy": "the same, on a site where users differ a lot and visit often (about 7 sessions each)",
     "whales": "6 test accounts with huge purchases land in treatment",
     "pre_imbalance": "assignment leans heavy users towards treatment (split still looks 50/50)",
     "ramp": "treatment gets 10% of traffic for 3 quiet launch days, then 50%",
@@ -37,7 +38,8 @@ def simulate(flaw: str = "clean", lift: float = 0.0, n: int = 50_000, days: int 
     if flaw not in FLAWS:
         raise ValueError(f"unknown flaw {flaw!r}; choose from {FLAWS}")
     rng = np.random.default_rng(seed)
-    activity = rng.lognormal(0.0, 0.7, n)
+    heavy = flaw == "row_analysis_heavy"  # users differ more and visit more: rows from one user move together
+    activity = rng.lognormal(0.0, 1.0 if heavy else 0.7, n)
     activity /= activity.mean()
     pre = rng.gamma(8.0, 5.0 * activity)                  # last month's spend, partly predictive
     day = rng.integers(0, days, n)
@@ -57,7 +59,7 @@ def simulate(flaw: str = "clean", lift: float = 0.0, n: int = 50_000, days: int 
     day_effect = np.where(day < 3, 0.6, 1.0) if flaw == "ramp" else np.ones(n)
 
     # sessions: 1 + Poisson(2), each within 3 days of assignment
-    k = 1 + rng.poisson(2.0, n)
+    k = 1 + rng.poisson(6.0 if heavy else 2.0, n)
     row_unit = np.repeat(np.arange(n), k)
     row_day = np.minimum(day[row_unit] + rng.integers(0, 3, len(row_unit)), days - 1)
     q = np.clip(base_rate * activity * day_effect * (1 + lift * treat), 0, 0.9)
@@ -97,7 +99,7 @@ def simulate(flaw: str = "clean", lift: float = 0.0, n: int = 50_000, days: int 
 
     if flaw == "ramp":  # the ramp was planned and written down; the split change itself is not the bug
         plan.planned_treat_share = {"0": 0.1, "3": 0.5}
-    if flaw == "row_analysis":
+    if flaw in ("row_analysis", "row_analysis_heavy"):
         plan.analysis_unit = "row"
     if flaw == "peeking":
         plan.looks = _first_win_day(exp, primary, days)

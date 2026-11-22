@@ -22,7 +22,7 @@
 | Units in both groups | Assignment not sticky (cookies cleared) | Count units with both variants; they are excluded | > 1% → INVALID; any → WARN |
 | Events with no assignment | Logging join broken | Count rows whose unit was never assigned | > 0.1% → WARN |
 | Split stayed the same | The treatment share changed over time (ramp-up). A pooled average then mixes days with different shares and can invent an effect (Simpson's paradox) | Chi-square of variant × day | p < 0.001 → compare day by day, then combine |
-| Looked at repeatedly | Checking every day and stopping at the first "win" turns a 5% false-win rate into 20-30% | Always-valid p-value (mSPRT) over every look | WARN; FAIL if the plain p says win and the valid one does not |
+| Looked at repeatedly | Checking every day and stopping at the first "win" multiplies false wins (in this tool's calibration, 13 daily looks took the false-ship rate from about 2% to 10.8%) | Always-valid p-value (mSPRT) over every look | WARN; FAIL if the plain p says win and the valid one does not |
 | Many metrics | Looking at 20 metrics and reporting the best one | Holm-Bonferroni across all examined metrics; only the pre-registered primary decides | FAIL if a non-primary "win" does not survive the correction |
 | Level of analysis | Users were randomised but the test treats each session as independent, overstating the evidence | Same per-session average with a cluster (per-user) standard error, delta method | FAIL if the conclusion only holds under the naive error |
 | Extreme units | A few test accounts or bulk buyers make the result | Cap each unit at the 99.9th percentile and re-test | FAIL if significance or sign flips; WARN if the effect halves |

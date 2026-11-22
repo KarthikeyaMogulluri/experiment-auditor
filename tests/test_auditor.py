@@ -80,6 +80,7 @@ TARGET = {
     "peeking": "looked at results repeatedly",
     "many_metrics": "many metrics examined",
     "row_analysis": "analysed at the level it was randomised",
+    "row_analysis_heavy": "analysed at the level it was randomised",
     "whales": "result not driven by a few extreme units",
     "pre_imbalance": "groups were alike before the test",
     "ramp": "split stayed the same over time",
