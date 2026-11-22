@@ -16,12 +16,13 @@ import numpy as np
 from . import stats as st
 from .data import Experiment, Plan
 
-FLAWS = ["clean", "srm", "peeking", "many_metrics", "row_analysis", "row_analysis_heavy", "whales", "pre_imbalance",
+FLAWS = ["clean", "srm", "srm_mild", "peeking", "many_metrics", "row_analysis", "row_analysis_heavy", "whales", "pre_imbalance",
          "ramp", "crossover"]
 
 WHAT_GOES_WRONG = {
     "clean": "nothing: a healthy experiment, analysed per user at the planned end",
     "srm": "a bug drops a quarter of the low-activity users from treatment only",
+    "srm_mild": "the same bug, milder: a tenth of the low-activity users dropped from treatment",
     "peeking": "the analyst checks every day and stops at the first significant win",
     "many_metrics": "20 metrics are examined and whichever looks best is reported",
     "row_analysis": "users are randomised but the test is run per session",
@@ -34,7 +35,7 @@ WHAT_GOES_WRONG = {
 
 
 def simulate(flaw: str = "clean", lift: float = 0.0, n: int = 50_000, days: int = 14,
-             seed: int = 0, base_rate: float = 0.08, extra_metrics: int = 19) -> tuple[Experiment, Plan]:
+             seed: int = 0, base_rate: float = 0.08, extra_metrics: int = 19, with_pre: bool = True) -> tuple[Experiment, Plan]:
     if flaw not in FLAWS:
         raise ValueError(f"unknown flaw {flaw!r}; choose from {FLAWS}")
     rng = np.random.default_rng(seed)
@@ -53,9 +54,9 @@ def simulate(flaw: str = "clean", lift: float = 0.0, n: int = 50_000, days: int 
     treat = rng.random(n) < p_treat
 
     keep = np.ones(n, bool)
-    if flaw == "srm":
+    if flaw in ("srm", "srm_mild"):
         low = activity < np.quantile(activity, 0.3)
-        keep &= ~(treat & low & (rng.random(n) < 0.25))
+        keep &= ~(treat & low & (rng.random(n) < (0.25 if flaw == "srm" else 0.10)))
     day_effect = np.where(day < 3, 0.6, 1.0) if flaw == "ramp" else np.ones(n)
 
     # sessions: 1 + Poisson(2), each within 3 days of assignment
@@ -89,7 +90,8 @@ def simulate(flaw: str = "clean", lift: float = 0.0, n: int = 50_000, days: int 
     keep_rows = keep[row_unit]
     a_keep = np.r_[keep, np.ones(len(a_unit) - n, bool)]  # extra crossover rows are never dropped
     exp = Experiment(
-        unit_id=a_unit[a_keep], variant=a_var[a_keep], day=a_day[a_keep], pre=a_pre[a_keep],
+        unit_id=a_unit[a_keep], variant=a_var[a_keep], day=a_day[a_keep],
+        pre=a_pre[a_keep] if with_pre else None,
         obs_unit=unit_id[row_unit][keep_rows], obs_day=row_day[keep_rows],
         metrics={m: v[keep_rows] for m, v in metrics.items()})
 

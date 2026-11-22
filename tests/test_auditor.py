@@ -88,7 +88,9 @@ TARGET = {
 }
 
 
-@pytest.mark.parametrize("flaw", [f for f in FLAWS if f != "clean"])
+# srm_mild is left out on purpose: a mild bug can stay under the sample-ratio threshold and
+# slip through. That is a real limit, measured and reported by scripts/calibrate.py.
+@pytest.mark.parametrize("flaw", [f for f in FLAWS if f not in ("clean", "srm_mild")])
 def test_each_flaw_is_named_and_never_shipped_when_nothing_works(flaw):
     for seed in range(3):
         exp, plan = simulate(flaw, seed=seed, n=20_000)
@@ -146,3 +148,149 @@ def test_files_with_awkward_names_load_and_give_the_same_audit(tmp_path):
     assert from_files.verdict == in_memory.verdict
     assert from_files.primary["p"] == pytest.approx(in_memory.primary["p"], rel=1e-9)
     assert from_files.primary["diff"] == pytest.approx(in_memory.primary["diff"], rel=1e-9)
+
+
+# ------------------------------------------------- outside review, 2026-11-22
+def _write(tmp_path, a: dict, o: dict):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    pa_, po = tmp_path / "a.parquet", tmp_path / "o.parquet"
+    pq.write_table(pa.table(a), pa_)
+    pq.write_table(pa.table(o), po)
+    return load(pa_, po)
+
+
+def test_blank_metric_cells_are_missing_not_zero_and_uneven_blanks_invalidate(tmp_path):
+    rng = np.random.default_rng(5)
+    n = 6000
+    var = np.where(rng.random(n) < 0.5, "control", "treatment")
+    rev = rng.gamma(2.0, 10.0, n)
+    blank = (var == "control") & (rng.random(n) < 0.15)  # logging failed for some control rows
+    exp = _write(tmp_path, {"unit_id": np.arange(n), "variant": var, "day": np.zeros(n, int)},
+                 {"unit_id": np.arange(n), "day": np.zeros(n, int),
+                  "revenue": pa_masked(rev, blank)})
+    assert np.isnan(exp.metrics["revenue"]).sum() == blank.sum()
+    rep = audit(exp, Plan("revenue"))
+    assert rep.verdict == "INVALID"
+    assert {c.name: c.status for c in rep.checks}["missing data"] == FAIL
+
+
+def pa_masked(values, mask):
+    import pyarrow as pa
+    return pa.array(values, mask=mask)
+
+
+def test_text_ids_and_leading_zeros_and_text_columns_and_dates_load(tmp_path):
+    import datetime as dt
+    ids = ["u1", "u2", "007", "7"]
+    exp = _write(tmp_path,
+                 {"unit_id": ids, "variant": ["control", "treatment", "control", "treatment"],
+                  "day": [dt.date(2026, 1, 1), dt.date(2026, 1, 1), dt.date(2026, 1, 2), dt.date(2026, 1, 3)]},
+                 {"unit_id": ids, "day": [dt.date(2026, 1, 1)] * 4, "revenue": [1.0, 2.0, 3.0, 4.0],
+                  "country": ["IN", "IN", "US", "US"]})
+    assert len(np.unique(exp.unit_id)) == 4          # '007' and '7' stay different units
+    assert list(exp.day) == [0, 0, 1, 2]              # dates become day numbers
+    assert exp.skipped_columns == ["country"]
+
+
+def test_many_whales_cannot_hide_behind_the_cap():
+    exp, plan = simulate("clean", seed=3, n=20_000)
+    # 30 test accounts (0.15% of units) with huge revenue, all in treatment
+    t_units = exp.unit_id[exp.variant == 1][:30]
+    exp.obs_unit = np.r_[exp.obs_unit, t_units]
+    exp.obs_day = np.r_[exp.obs_day, np.zeros(30, int)]
+    for m in exp.metrics:
+        exp.metrics[m] = np.r_[exp.metrics[m], np.zeros(30)]
+    exp.metrics["revenue"][-30:] = 60_000.0
+    plan.primary_metric = "revenue"
+    plan.metrics_examined = ["revenue"]
+    rep = audit(exp, plan)
+    assert rep.verdict != "SHIP", rep.summary
+    c = next(c for c in rep.checks if c.name == "result not driven by a few extreme units")
+    assert c.numbers["far_units"] == 30
+
+
+def test_whales_in_control_do_not_turn_a_real_win_into_harmful():
+    harmful = 0
+    for s in range(10):
+        exp, plan = simulate("clean", lift=0.10, seed=s, n=20_000)
+        c_units = exp.unit_id[exp.variant == 0][:6]
+        exp.obs_unit = np.r_[exp.obs_unit, c_units]
+        exp.obs_day = np.r_[exp.obs_day, np.zeros(6, int)]
+        for m in exp.metrics:
+            exp.metrics[m] = np.r_[exp.metrics[m], np.zeros(6)]
+        exp.metrics["revenue"][-6:] = 60_000.0
+        plan.primary_metric = "revenue"
+        plan.metrics_examined = ["revenue"]
+        harmful += audit(exp, plan).verdict == "HARMFUL"
+    assert harmful == 0
+
+
+@pytest.mark.parametrize("case", ["one_per_arm", "zero_variance", "empty_arm", "nan_pre"])
+def test_degenerate_data_never_claims_no_effect(case):
+    if case == "nan_pre":
+        exp, plan = simulate("clean", lift=0.3, seed=1, n=5_000)
+        exp.pre = exp.pre.copy()
+        exp.pre[0] = np.nan
+        rep = audit(exp, plan)
+        assert rep.verdict == "SHIP"   # one missing pre value must not break the analysis
+        return
+    if case == "one_per_arm":
+        uid, var, vals = np.array([1, 2]), np.array([0, 1]), np.array([1.0, 5.0])
+    elif case == "zero_variance":
+        uid = np.arange(20)
+        var = (uid % 2).astype(np.int8)
+        vals = var.astype(float)
+    else:
+        uid, var, vals = np.arange(10), np.zeros(10, np.int8), np.ones(10)
+    exp = Experiment(uid, var.astype(np.int8), np.zeros(len(uid), int), None, uid,
+                     np.zeros(len(uid), int), {"m": vals})
+    rep = audit(exp, Plan("m"))
+    assert rep.verdict in ("INSUFFICIENT_DATA", "INVALID"), rep.summary
+    assert rep.verdict != "NO_MEANINGFUL_EFFECT"
+
+
+def test_no_meaningful_effect_is_not_claimed_when_the_interval_includes_the_target():
+    # true lift equals the plan's target, results viewed daily: 'no effect of that size' must be rare
+    claimed = 0
+    for s in range(30):
+        exp, plan = simulate("clean", lift=0.10, seed=90_000 + s, n=20_000)
+        plan.min_effect_rel = 0.10
+        plan.looks = list(range(1, 14))
+        rep = audit(exp, plan)
+        claimed += rep.verdict == "NO_MEANINGFUL_EFFECT"
+        if rep.verdict == "NO_MEANINGFUL_EFFECT":
+            assert rep.primary["ci"][1] < 0.10 * rep.primary["control_mean"]
+    assert claimed <= 2
+
+
+def test_clear_errors_for_bad_plans():
+    exp, plan = simulate("clean", seed=1, n=2_000)
+    plan.reported_metric = "revnue"
+    with pytest.raises(ValueError, match="reported metric"):
+        audit(exp, plan)
+    with pytest.raises(ValueError, match="day numbers"):
+        Plan("x", planned_treat_share={"day0": 0.5}).share_on(np.array([0]))
+
+
+def test_srm_matches_scipy_and_holm_matches_its_definition():
+    obs = (5100, 4900)
+    assert st.srm(*obs, 5000) == pytest.approx(sps.chisquare(obs, [5000, 5000]).pvalue)
+    p = {"a": 0.001, "b": 0.02, "c": 0.04, "d": 0.3}
+    m = len(p)
+    srt = sorted(p.items(), key=lambda kv: kv[1])
+    want, run = {}, 0.0
+    for i, (k, v) in enumerate(srt):
+        run = max(run, min(1.0, (m - i) * v))
+        want[k] = run
+    assert st.holm(p) == pytest.approx(want)
+
+
+def test_confidence_sequence_agrees_with_the_always_valid_p():
+    rng = np.random.default_rng(9)
+    for _ in range(200):
+        d = list(rng.normal(0, 0.03, 5).cumsum() / 5)
+        se = list(np.linspace(0.03, 0.01, 5))
+        p = st.msprt_p_values(d, se, 0.02)[-1]
+        lo, hi = st.confidence_sequence(d, se, 0.02, 0.05)
+        assert (p < 0.05) == (lo > 0 or hi < 0)

@@ -34,6 +34,10 @@ def welch(control: np.ndarray, treat: np.ndarray) -> Diff:
     """Welch's unequal-variance comparison of two means (normal approximation;
     with thousands of units per arm the t and normal answers are the same)."""
     n0, n1 = len(control), len(treat)
+    if n0 < 2 or n1 < 2:  # no spread can be measured; the verdict says INSUFFICIENT_DATA
+        nan = float("nan")
+        return Diff(float(control.mean()) if n0 else nan, float(treat.mean()) if n1 else nan,
+                    nan, nan, 1.0, n0, n1)
     m0, m1 = float(control.mean()), float(treat.mean())
     v = control.var(ddof=1) / n0 + treat.var(ddof=1) / n1
     se = float(np.sqrt(v)) if v > 0 else float("nan")
@@ -73,7 +77,12 @@ def cuped(values: np.ndarray, pre: np.ndarray) -> tuple[np.ndarray, float]:
     """CUPED: subtract the part of each unit's value that its pre-experiment value
     predicts. The averages are unchanged in expectation; the noise usually drops a lot.
     Returns the adjusted values and the share of variance removed."""
-    x = pre - pre.mean()
+    # a missing pre-test value is set to the average (x = 0): that unit is simply not
+    # adjusted. Still unbiased, because the pre-test value cannot depend on the treatment.
+    ok = np.isfinite(pre)
+    if not ok.any():
+        return values, 0.0
+    x = np.where(ok, pre - pre[ok].mean(), 0.0)
     vx = float(np.dot(x, x))
     if vx == 0:
         return values, 0.0
@@ -143,3 +152,18 @@ def mde(se: float, alpha: float, power: float = 0.8) -> float:
 def winsorize(values: np.ndarray, upper_quantile: float) -> tuple[np.ndarray, float]:
     cap = float(np.quantile(values, upper_quantile))
     return np.minimum(values, cap), cap
+
+
+def confidence_sequence(diffs: list[float], ses: list[float], tau: float, alpha: float) -> tuple[float, float]:
+    """Interval that stays valid however many times results were viewed: the normal-mixture
+    confidence sequence matching ``msprt_p_values`` (it excludes 0 exactly when the always-
+    valid p is below alpha). Intersected over every look."""
+    lo, hi = -np.inf, np.inf
+    t2 = tau * tau
+    for d, se in zip(diffs, ses):
+        v = se * se
+        if not (v > 0) or not np.isfinite(d):
+            continue
+        half = float(np.sqrt(v * (v + t2) / t2 * (np.log((v + t2) / v) + 2 * np.log(1 / alpha))))
+        lo, hi = max(lo, d - half), min(hi, d + half)
+    return float(lo), float(hi)
