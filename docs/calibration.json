@@ -1,211 +1,670 @@
 {
-  "experiments": 100,
-  "units_per_experiment": 20000,
-  "seconds": 8.2,
+  "experiments": 48000,
+  "units_per_experiment": 50000,
+  "seconds": 4953.8,
   "null_runs": [
     {
       "flaw": "clean",
       "what_goes_wrong": "nothing: a healthy experiment, analysed per user at the planned end",
-      "runs": 10,
-      "naive_false_ship": 0.0,
-      "naive_ci": [
-        0.0,
-        0.2775401687666166
-      ],
-      "audit_false_ship": 0.0,
-      "audit_ci": [
-        0.0,
-        0.2775401687666166
-      ],
-      "verdicts": {
-        "INCONCLUSIVE": 10
+      "with_pre": {
+        "runs": 2000,
+        "naive": 0.026,
+        "naive_ci": [
+          0.019881989983916163,
+          0.0339354375013701
+        ],
+        "audit": 0.0265,
+        "audit_ci": [
+          0.020316821532170043,
+          0.034498688835515705
+        ],
+        "verdicts": {
+          "NO_MEANINGFUL_EFFECT": 1108,
+          "INCONCLUSIVE": 770,
+          "DO_NOT_SHIP": 14,
+          "HARMFUL": 52,
+          "SHIP": 53,
+          "INVALID": 3
+        },
+        "checks_fired": {
+          "result not driven by a few extreme units": 14,
+          "groups were alike before the test": 3,
+          "split stayed the same over time": 2
+        }
       },
-      "checks_fired": {}
+      "without_pre": {
+        "runs": 2000,
+        "naive": 0.026,
+        "naive_ci": [
+          0.019881989983916163,
+          0.0339354375013701
+        ],
+        "audit": 0.024,
+        "audit_ci": [
+          0.018149463882087075,
+          0.031675632073601245
+        ],
+        "verdicts": {
+          "NO_MEANINGFUL_EFFECT": 954,
+          "INCONCLUSIVE": 921,
+          "HARMFUL": 61,
+          "SHIP": 48,
+          "DO_NOT_SHIP": 16
+        },
+        "checks_fired": {
+          "result not driven by a few extreme units": 16,
+          "split stayed the same over time": 2
+        }
+      }
     },
     {
       "flaw": "srm",
       "what_goes_wrong": "a bug drops a quarter of the low-activity users from treatment only",
-      "runs": 10,
-      "naive_false_ship": 0.4,
-      "naive_ci": [
-        0.16817758120350967,
-        0.6873304525498135
-      ],
-      "audit_false_ship": 0.0,
-      "audit_ci": [
-        0.0,
-        0.2775401687666166
-      ],
-      "verdicts": {
-        "INVALID": 10
+      "with_pre": {
+        "runs": 2000,
+        "naive": 0.745,
+        "naive_ci": [
+          0.7254403866376354,
+          0.7636202257381132
+        ],
+        "audit": 0.0,
+        "audit_ci": [
+          0.0,
+          0.0019171176005129348
+        ],
+        "verdicts": {
+          "INVALID": 2000
+        },
+        "checks_fired": {
+          "sample ratio": 2000,
+          "groups were alike before the test": 1997,
+          "result not driven by a few extreme units": 33
+        }
       },
-      "checks_fired": {
-        "sample ratio": 10,
-        "groups were alike before the test": 10
+      "without_pre": {
+        "runs": 2000,
+        "naive": 0.745,
+        "naive_ci": [
+          0.7254403866376354,
+          0.7636202257381132
+        ],
+        "audit": 0.0,
+        "audit_ci": [
+          0.0,
+          0.0019171176005129348
+        ],
+        "verdicts": {
+          "INVALID": 2000
+        },
+        "checks_fired": {
+          "sample ratio": 2000,
+          "result not driven by a few extreme units": 33
+        }
+      }
+    },
+    {
+      "flaw": "srm_mild",
+      "what_goes_wrong": "the same bug, milder: a tenth of the low-activity users dropped from treatment",
+      "with_pre": {
+        "runs": 2000,
+        "naive": 0.154,
+        "naive_ci": [
+          0.1388453030142302,
+          0.17048134236532475
+        ],
+        "audit": 0.0115,
+        "audit_ci": [
+          0.007675170935940397,
+          0.017197852959760743
+        ],
+        "verdicts": {
+          "INCONCLUSIVE": 299,
+          "NO_MEANINGFUL_EFFECT": 428,
+          "INVALID": 1234,
+          "HARMFUL": 11,
+          "SHIP": 23,
+          "DO_NOT_SHIP": 5
+        },
+        "checks_fired": {
+          "sample ratio": 1069,
+          "groups were alike before the test": 343,
+          "result not driven by a few extreme units": 18,
+          "split stayed the same over time": 5
+        }
+      },
+      "without_pre": {
+        "runs": 2000,
+        "naive": 0.154,
+        "naive_ci": [
+          0.1388453030142302,
+          0.17048134236532475
+        ],
+        "audit": 0.0645,
+        "audit_ci": [
+          0.05454715876794442,
+          0.07612265066210236
+        ],
+        "verdicts": {
+          "SHIP": 129,
+          "NO_MEANINGFUL_EFFECT": 304,
+          "INCONCLUSIVE": 487,
+          "INVALID": 1069,
+          "DO_NOT_SHIP": 10,
+          "HARMFUL": 1
+        },
+        "checks_fired": {
+          "sample ratio": 1069,
+          "result not driven by a few extreme units": 19,
+          "split stayed the same over time": 5
+        }
       }
     },
     {
       "flaw": "peeking",
       "what_goes_wrong": "the analyst checks every day and stops at the first significant win",
-      "runs": 10,
-      "naive_false_ship": 0.2,
-      "naive_ci": [
-        0.056680947980693314,
-        0.5098431532792765
-      ],
-      "audit_false_ship": 0.1,
-      "audit_ci": [
-        0.01787574951572113,
-        0.4041563854975721
-      ],
-      "verdicts": {
-        "INCONCLUSIVE": 9,
-        "SHIP": 1
+      "with_pre": {
+        "runs": 2000,
+        "naive": 0.101,
+        "naive_ci": [
+          0.0885491257928716,
+          0.11498073405233776
+        ],
+        "audit": 0.0145,
+        "audit_ci": [
+          0.010114610999973123,
+          0.020746910190124937
+        ],
+        "verdicts": {
+          "INCONCLUSIVE": 1752,
+          "NO_MEANINGFUL_EFFECT": 199,
+          "HARMFUL": 10,
+          "DO_NOT_SHIP": 8,
+          "SHIP": 29,
+          "INVALID": 2
+        },
+        "checks_fired": {
+          "looked at results repeatedly": 1960,
+          "result not driven by a few extreme units": 9,
+          "split stayed the same over time": 4,
+          "sample ratio": 2
+        }
       },
-      "checks_fired": {
-        "looked at results repeatedly": 9
+      "without_pre": {
+        "runs": 2000,
+        "naive": 0.101,
+        "naive_ci": [
+          0.0885491257928716,
+          0.11498073405233776
+        ],
+        "audit": 0.0195,
+        "audit_ci": [
+          0.014297175281702396,
+          0.02654517473239054
+        ],
+        "verdicts": {
+          "INCONCLUSIVE": 1859,
+          "NO_MEANINGFUL_EFFECT": 89,
+          "SHIP": 39,
+          "HARMFUL": 8,
+          "DO_NOT_SHIP": 3,
+          "INVALID": 2
+        },
+        "checks_fired": {
+          "looked at results repeatedly": 1960,
+          "split stayed the same over time": 4,
+          "result not driven by a few extreme units": 3,
+          "sample ratio": 2
+        }
       }
     },
     {
       "flaw": "many_metrics",
       "what_goes_wrong": "20 metrics are examined and whichever looks best is reported",
-      "runs": 10,
-      "naive_false_ship": 0.1,
-      "naive_ci": [
-        0.01787574951572113,
-        0.4041563854975721
-      ],
-      "audit_false_ship": 0.0,
-      "audit_ci": [
-        0.0,
-        0.2775401687666166
-      ],
-      "verdicts": {
-        "INCONCLUSIVE": 10
+      "with_pre": {
+        "runs": 2000,
+        "naive": 0.157,
+        "naive_ci": [
+          0.14171502349766557,
+          0.17360011917628632
+        ],
+        "audit": 0.027,
+        "audit_ci": [
+          0.020752296181107768,
+          0.03506129706897747
+        ],
+        "verdicts": {
+          "NO_MEANINGFUL_EFFECT": 1155,
+          "INCONCLUSIVE": 724,
+          "SHIP": 54,
+          "HARMFUL": 47,
+          "DO_NOT_SHIP": 12,
+          "INVALID": 8
+        },
+        "checks_fired": {
+          "many metrics examined": 283,
+          "split stayed the same over time": 2,
+          "result not driven by a few extreme units": 12,
+          "groups were alike before the test": 4,
+          "sample ratio": 4
+        }
       },
-      "checks_fired": {
-        "many metrics examined": 1
+      "without_pre": {
+        "runs": 2000,
+        "naive": 0.157,
+        "naive_ci": [
+          0.14171502349766557,
+          0.17360011917628632
+        ],
+        "audit": 0.027,
+        "audit_ci": [
+          0.020752296181107768,
+          0.03506129706897747
+        ],
+        "verdicts": {
+          "NO_MEANINGFUL_EFFECT": 962,
+          "INCONCLUSIVE": 921,
+          "SHIP": 54,
+          "DO_NOT_SHIP": 10,
+          "HARMFUL": 49,
+          "INVALID": 4
+        },
+        "checks_fired": {
+          "many metrics examined": 283,
+          "result not driven by a few extreme units": 10,
+          "split stayed the same over time": 2,
+          "sample ratio": 4
+        }
       }
     },
     {
       "flaw": "row_analysis",
       "what_goes_wrong": "users are randomised but the test is run per session",
-      "runs": 10,
-      "naive_false_ship": 0.0,
-      "naive_ci": [
-        0.0,
-        0.2775401687666166
-      ],
-      "audit_false_ship": 0.0,
-      "audit_ci": [
-        0.0,
-        0.2775401687666166
-      ],
-      "verdicts": {
-        "INCONCLUSIVE": 10
+      "with_pre": {
+        "runs": 2000,
+        "naive": 0.032,
+        "naive_ci": [
+          0.02513901392440653,
+          0.04065540814967358
+        ],
+        "audit": 0.0225,
+        "audit_ci": [
+          0.016857786450721658,
+          0.029973060857768196
+        ],
+        "verdicts": {
+          "INCONCLUSIVE": 776,
+          "NO_MEANINGFUL_EFFECT": 1122,
+          "HARMFUL": 44,
+          "DO_NOT_SHIP": 9,
+          "SHIP": 45,
+          "INVALID": 4
+        },
+        "checks_fired": {
+          "analysed at the level it was randomised": 2000,
+          "result not driven by a few extreme units": 9,
+          "split stayed the same over time": 2,
+          "sample ratio": 2,
+          "groups were alike before the test": 2
+        }
       },
-      "checks_fired": {
-        "analysed at the level it was randomised": 10
+      "without_pre": {
+        "runs": 2000,
+        "naive": 0.032,
+        "naive_ci": [
+          0.02513901392440653,
+          0.04065540814967358
+        ],
+        "audit": 0.025,
+        "audit_ci": [
+          0.019014328222153373,
+          0.03280693349833392
+        ],
+        "verdicts": {
+          "INCONCLUSIVE": 946,
+          "NO_MEANINGFUL_EFFECT": 945,
+          "HARMFUL": 41,
+          "DO_NOT_SHIP": 16,
+          "SHIP": 50,
+          "INVALID": 2
+        },
+        "checks_fired": {
+          "analysed at the level it was randomised": 2000,
+          "result not driven by a few extreme units": 16,
+          "split stayed the same over time": 2,
+          "sample ratio": 2
+        }
+      }
+    },
+    {
+      "flaw": "row_analysis_heavy",
+      "what_goes_wrong": "the same, on a site where users differ a lot and visit often (about 7 sessions each)",
+      "with_pre": {
+        "runs": 2000,
+        "naive": 0.079,
+        "naive_ci": [
+          0.0679690754060425,
+          0.09164513761358942
+        ],
+        "audit": 0.0235,
+        "audit_ci": [
+          0.01771813278982021,
+          0.03110888028346862
+        ],
+        "verdicts": {
+          "NO_MEANINGFUL_EFFECT": 1890,
+          "HARMFUL": 44,
+          "SHIP": 47,
+          "DO_NOT_SHIP": 13,
+          "INVALID": 3,
+          "INCONCLUSIVE": 3
+        },
+        "checks_fired": {
+          "analysed at the level it was randomised": 2000,
+          "result not driven by a few extreme units": 13,
+          "groups were alike before the test": 2,
+          "split stayed the same over time": 2,
+          "sample ratio": 1
+        }
+      },
+      "without_pre": {
+        "runs": 2000,
+        "naive": 0.079,
+        "naive_ci": [
+          0.0679690754060425,
+          0.09164513761358942
+        ],
+        "audit": 0.0235,
+        "audit_ci": [
+          0.01771813278982021,
+          0.03110888028346862
+        ],
+        "verdicts": {
+          "NO_MEANINGFUL_EFFECT": 1497,
+          "HARMFUL": 50,
+          "INCONCLUSIVE": 395,
+          "SHIP": 47,
+          "DO_NOT_SHIP": 10,
+          "INVALID": 1
+        },
+        "checks_fired": {
+          "analysed at the level it was randomised": 2000,
+          "result not driven by a few extreme units": 10,
+          "split stayed the same over time": 2,
+          "sample ratio": 1
+        }
       }
     },
     {
       "flaw": "whales",
       "what_goes_wrong": "6 test accounts with huge purchases land in treatment",
-      "runs": 10,
-      "naive_false_ship": 1.0,
-      "naive_ci": [
-        0.7224598312333834,
-        1.0
-      ],
-      "audit_false_ship": 0.0,
-      "audit_ci": [
-        0.0,
-        0.2775401687666166
-      ],
-      "verdicts": {
-        "DO_NOT_SHIP": 10
+      "with_pre": {
+        "runs": 2000,
+        "naive": 1.0,
+        "naive_ci": [
+          0.9980828823994873,
+          1.0
+        ],
+        "audit": 0.027,
+        "audit_ci": [
+          0.020752296181107768,
+          0.03506129706897747
+        ],
+        "verdicts": {
+          "DO_NOT_SHIP": 1940,
+          "SHIP": 54,
+          "INVALID": 6
+        },
+        "checks_fired": {
+          "result not driven by a few extreme units": 2000,
+          "groups were alike before the test": 3,
+          "sample ratio": 3,
+          "split stayed the same over time": 1
+        }
       },
-      "checks_fired": {
-        "result not driven by a few extreme units": 10
+      "without_pre": {
+        "runs": 2000,
+        "naive": 1.0,
+        "naive_ci": [
+          0.9980828823994873,
+          1.0
+        ],
+        "audit": 0.032,
+        "audit_ci": [
+          0.02513901392440653,
+          0.04065540814967358
+        ],
+        "verdicts": {
+          "DO_NOT_SHIP": 1933,
+          "SHIP": 64,
+          "INVALID": 3
+        },
+        "checks_fired": {
+          "result not driven by a few extreme units": 2000,
+          "sample ratio": 3,
+          "split stayed the same over time": 1
+        }
       }
     },
     {
       "flaw": "pre_imbalance",
       "what_goes_wrong": "assignment leans heavy users towards treatment (split still looks 50/50)",
-      "runs": 10,
-      "naive_false_ship": 0.6,
-      "naive_ci": [
-        0.3126695474501864,
-        0.8318224187964902
-      ],
-      "audit_false_ship": 0.0,
-      "audit_ci": [
-        0.0,
-        0.2775401687666166
-      ],
-      "verdicts": {
-        "INVALID": 10
+      "with_pre": {
+        "runs": 2000,
+        "naive": 0.993,
+        "naive_ci": [
+          0.9882840292676033,
+          0.995825692778291
+        ],
+        "audit": 0.0,
+        "audit_ci": [
+          0.0,
+          0.0019171176005129348
+        ],
+        "verdicts": {
+          "INVALID": 2000
+        },
+        "checks_fired": {
+          "groups were alike before the test": 2000,
+          "sample ratio": 2,
+          "split stayed the same over time": 1,
+          "result not driven by a few extreme units": 2
+        }
       },
-      "checks_fired": {
-        "groups were alike before the test": 10
+      "without_pre": {
+        "runs": 2000,
+        "naive": 0.993,
+        "naive_ci": [
+          0.9882840292676033,
+          0.995825692778291
+        ],
+        "audit": 0.992,
+        "audit_ci": [
+          0.9870438100676844,
+          0.9950697462134108
+        ],
+        "verdicts": {
+          "SHIP": 1984,
+          "INCONCLUSIVE": 12,
+          "INVALID": 2,
+          "DO_NOT_SHIP": 2
+        },
+        "checks_fired": {
+          "sample ratio": 2,
+          "split stayed the same over time": 1,
+          "result not driven by a few extreme units": 2
+        }
       }
     },
     {
       "flaw": "ramp",
       "what_goes_wrong": "treatment gets 10% of traffic for 3 quiet launch days, then 50%",
-      "runs": 10,
-      "naive_false_ship": 0.9,
-      "naive_ci": [
-        0.5958436145024278,
-        0.9821242504842788
-      ],
-      "audit_false_ship": 0.0,
-      "audit_ci": [
-        0.0,
-        0.2775401687666166
-      ],
-      "verdicts": {
-        "INCONCLUSIVE": 10
+      "with_pre": {
+        "runs": 2000,
+        "naive": 1.0,
+        "naive_ci": [
+          0.9980828823994873,
+          1.0
+        ],
+        "audit": 0.0195,
+        "audit_ci": [
+          0.014297175281702396,
+          0.02654517473239054
+        ],
+        "verdicts": {
+          "NO_MEANINGFUL_EFFECT": 595,
+          "INCONCLUSIVE": 1310,
+          "HARMFUL": 39,
+          "INVALID": 5,
+          "SHIP": 39,
+          "DO_NOT_SHIP": 12
+        },
+        "checks_fired": {
+          "split stayed the same over time": 2000,
+          "groups were alike before the test": 3,
+          "result not driven by a few extreme units": 13,
+          "sample ratio": 2
+        }
       },
-      "checks_fired": {
-        "split stayed the same over time": 10
+      "without_pre": {
+        "runs": 2000,
+        "naive": 1.0,
+        "naive_ci": [
+          0.9980828823994873,
+          1.0
+        ],
+        "audit": 0.0145,
+        "audit_ci": [
+          0.010114610999973123,
+          0.020746910190124937
+        ],
+        "verdicts": {
+          "NO_MEANINGFUL_EFFECT": 438,
+          "INCONCLUSIVE": 1473,
+          "HARMFUL": 45,
+          "DO_NOT_SHIP": 13,
+          "SHIP": 29,
+          "INVALID": 2
+        },
+        "checks_fired": {
+          "split stayed the same over time": 2000,
+          "result not driven by a few extreme units": 13,
+          "sample ratio": 2
+        }
       }
     },
     {
       "flaw": "crossover",
       "what_goes_wrong": "8% of users clear cookies and are logged in both groups",
-      "runs": 10,
-      "naive_false_ship": 0.1,
-      "naive_ci": [
-        0.01787574951572113,
-        0.4041563854975721
-      ],
-      "audit_false_ship": 0.0,
-      "audit_ci": [
-        0.0,
-        0.2775401687666166
-      ],
-      "verdicts": {
-        "INVALID": 10
+      "with_pre": {
+        "runs": 2000,
+        "naive": 0.012,
+        "naive_ci": [
+          0.00807709618377981,
+          0.017794010594320817
+        ],
+        "audit": 0.0,
+        "audit_ci": [
+          0.0,
+          0.0019171176005129348
+        ],
+        "verdicts": {
+          "INVALID": 2000
+        },
+        "checks_fired": {
+          "units in both groups": 2000,
+          "result not driven by a few extreme units": 22,
+          "split stayed the same over time": 1,
+          "groups were alike before the test": 4,
+          "sample ratio": 1
+        }
       },
-      "checks_fired": {
-        "units in both groups": 10
+      "without_pre": {
+        "runs": 2000,
+        "naive": 0.012,
+        "naive_ci": [
+          0.00807709618377981,
+          0.017794010594320817
+        ],
+        "audit": 0.0,
+        "audit_ci": [
+          0.0,
+          0.0019171176005129348
+        ],
+        "verdicts": {
+          "INVALID": 2000
+        },
+        "checks_fired": {
+          "units in both groups": 2000,
+          "result not driven by a few extreme units": 10,
+          "split stayed the same over time": 1,
+          "sample ratio": 1
+        }
       }
     }
   ],
   "real_improvement": {
     "true_lift": 0.06,
-    "runs": 10,
-    "naive_ship": 0.6,
-    "audit_ship": 0.7,
-    "naive_ci": [
-      0.3126695474501864,
-      0.8318224187964902
-    ],
-    "audit_ci": [
-      0.39677321997956516,
-      0.892210712513788
-    ]
+    "with_pre": {
+      "runs": 2000,
+      "naive": 0.8705,
+      "naive_ci": [
+        0.8550716678878723,
+        0.8845077479701478
+      ],
+      "audit": 0.894,
+      "audit_ci": [
+        0.879744867616735,
+        0.9067444437140608
+      ],
+      "verdicts": {
+        "SHIP": 1788,
+        "INCONCLUSIVE": 170,
+        "DO_NOT_SHIP": 22,
+        "NO_MEANINGFUL_EFFECT": 17,
+        "INVALID": 3
+      },
+      "checks_fired": {
+        "result not driven by a few extreme units": 22,
+        "sample ratio": 1,
+        "split stayed the same over time": 2,
+        "groups were alike before the test": 2
+      }
+    },
+    "without_pre": {
+      "runs": 2000,
+      "naive": 0.8705,
+      "naive_ci": [
+        0.8550716678878723,
+        0.8845077479701478
+      ],
+      "audit": 0.8665,
+      "audit_ci": [
+        0.8508889381701127,
+        0.8807058146287116
+      ],
+      "verdicts": {
+        "SHIP": 1733,
+        "INCONCLUSIVE": 228,
+        "NO_MEANINGFUL_EFFECT": 18,
+        "DO_NOT_SHIP": 20,
+        "INVALID": 1
+      },
+      "checks_fired": {
+        "result not driven by a few extreme units": 20,
+        "sample ratio": 1,
+        "split stayed the same over time": 2
+      }
+    }
   },
-  "false_alarms_on_healthy_tests": {}
+  "false_alarms_on_healthy_tests": {
+    "with_pre": {
+      "result not driven by a few extreme units": 0.007,
+      "groups were alike before the test": 0.0015,
+      "split stayed the same over time": 0.001
+    },
+    "without_pre": {
+      "result not driven by a few extreme units": 0.008,
+      "split stayed the same over time": 0.001
+    }
+  }
 }
